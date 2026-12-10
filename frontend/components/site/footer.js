@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Mail, Phone, MapPin } from 'lucide-react';
+import { Mail, Phone, MapPin, ExternalLink } from 'lucide-react';
 import { COMPANY, PILLARS, getServicesByPillar } from '@/lib/data';
 
 export function Footer({ services = [] }) {
@@ -19,7 +19,13 @@ export function Footer({ services = [] }) {
             </div>
             <p className="mt-4 max-w-xs text-sm text-muted-foreground">{COMPANY.description}</p>
             <div className="mt-5 space-y-2 text-sm text-muted-foreground">
-              <p className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 flex-none text-primary" /> {COMPANY.address}</p>
+              <a href={COMPANY.mapUrl} target="_blank" rel="noopener noreferrer" data-testid="footer-address-map-link" aria-label="Open PyTech Digital office in Google Maps" className="group flex items-start gap-2 hover:text-foreground">
+                <MapPin className="mt-0.5 h-4 w-4 flex-none text-primary" />
+                <span>
+                  {COMPANY.address}
+                  <span className="mt-1 flex items-center gap-1 text-xs font-medium text-primary group-hover:underline">Open in Google Maps <ExternalLink className="h-3 w-3" /></span>
+                </span>
+              </a>
               <a href={`mailto:${COMPANY.email}`} className="flex items-center gap-2 hover:text-foreground"><Mail className="h-4 w-4 text-primary" /> {COMPANY.email}</a>
               <a href={`tel:${COMPANY.phone}`} className="flex items-center gap-2 hover:text-foreground"><Phone className="h-4 w-4 text-primary" /> {COMPANY.phone}</a>
             </div>
