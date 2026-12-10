@@ -1,6 +1,8 @@
 // Shared data for PyTech Digital — used by both server (SEO routes/API) and client components.
 // Pure data + helpers. No 'use client'. No server-only imports.
 
+const OFFICE_ADDRESS = 'Mudit Square, 24, Institutional Area, Prem Puri, Sector 32, Gurugram, Haryana 122001';
+
 export const COMPANY = {
   name: 'PyTech Digital',
   legalName: 'PyTech Digital Private Limited',
@@ -8,8 +10,11 @@ export const COMPANY = {
   description:
     'PyTech Digital is a full-stack IT, digital solutions and growth firm headquartered in Gurugram, serving Delhi NCR and global markets. We build software, craft brands, drive AI-first marketing and automate revenue workflows.',
   hq: 'Gurugram, India',
-  address: '24, 2nd Floor, Institutional Area, Prem Puri, Sector 32, Gurugram, Haryana 122001',
-  email: 'hello@pytechdigital.com',
+  address: OFFICE_ADDRESS,
+  // Google Maps directions to the office, starting from the visitor's own location.
+  mapUrl: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(OFFICE_ADDRESS)}`,
+  geo: { latitude: 28.4444275, longitude: 77.0434697 },
+  email: 'info@pytechdigital.com',
   phone: '+91 97116 23561',
   whatsapp: '919711623561', // digits only for wa.me link
   url: 'https://pytechdigital.com',
