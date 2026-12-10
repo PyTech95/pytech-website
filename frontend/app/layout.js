@@ -81,7 +81,7 @@ const siteSchema = {
       sameAs: COMPANY.sameAs,
       address: {
         '@type': 'PostalAddress',
-        streetAddress: 'Audit, CGST, Mudit Square, 24, Institutional Area, Prem Puri, Sector 32',
+        streetAddress: 'Mudit Square, 24, Institutional Area, Prem Puri, Sector 32',
         addressLocality: 'Gurugram',
         addressRegion: 'Haryana',
         postalCode: '122001',

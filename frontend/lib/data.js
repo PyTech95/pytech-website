@@ -1,7 +1,7 @@
 // Shared data for PyTech Digital — used by both server (SEO routes/API) and client components.
 // Pure data + helpers. No 'use client'. No server-only imports.
 
-const OFFICE_ADDRESS = 'Audit, CGST, Mudit Square, 24, Institutional Area, Prem Puri, Sector 32, Gurugram, Haryana 122001';
+const OFFICE_ADDRESS = 'Mudit Square, 24, Institutional Area, Prem Puri, Sector 32, Gurugram, Haryana 122001';
 
 export const COMPANY = {
   name: 'PyTech Digital',
