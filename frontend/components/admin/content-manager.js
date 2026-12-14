@@ -48,8 +48,8 @@ export const ContentManager = ({ type, adminKey }) => {
   return <section id={`manager-${type}`} className="min-w-0 scroll-mt-24" data-testid={`${type}-manager`}>
     <div className="mb-6 flex flex-wrap items-center justify-between gap-4"><div><h2 className="font-display text-lg font-semibold">{labels[type]}</h2><p data-testid={`${type}-counts`} className="text-sm text-muted-foreground">{items.filter((i) => i.status === 'published').length} published · {items.filter((i) => i.status === 'draft').length} drafts</p></div><Button data-testid={`${type}-add`} onClick={() => edit(null)} disabled={busy || uploading}><Plus className="mr-2 h-4 w-4" />Add new</Button></div>
     {error && <p role="alert" data-testid={`${type}-error`} className="mb-4 rounded-lg border border-destructive/40 p-3 text-sm text-destructive">{error}</p>}
-    <div className={form ? 'grid min-w-0 gap-8 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]' : ''}>
-      {form && <form key={version} onSubmit={save} data-testid={`${type}-form`} className="min-w-0 space-y-6 border-b border-border pb-8 xl:border-b-0 xl:border-r xl:pr-8">
+    <div className={form ? 'grid min-w-0 gap-8 2xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]' : ''}>
+      {form && <form key={version} onSubmit={save} data-testid={`${type}-form`} className="min-w-0 space-y-6 border-b border-border pb-8 2xl:border-b-0 2xl:border-r 2xl:pr-8">
         <div className="flex items-center justify-between"><h3 className="font-display font-semibold">{form.id ? 'Edit' : 'New'} {type === 'services' ? 'service' : type === 'cases' ? 'case study' : 'article'}</h3><Button type="button" variant="ghost" size="icon" data-testid={`${type}-cancel`} aria-label="Close editor" disabled={busy || uploading} onClick={() => setForm(null)}><X className="h-4 w-4" /></Button></div>
         <ContentFields type={type} form={form} setForm={setForm} adminKey={adminKey} onBusy={setUploading} />
         <Button type="submit" data-testid={`${type}-save`} disabled={busy || uploading} className="w-full sm:w-auto"><Save className="mr-2 h-4 w-4" />{busy ? 'Saving…' : form.status === 'published' ? 'Save & publish' : 'Save draft'}</Button>

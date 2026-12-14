@@ -1,7 +1,7 @@
 import { v4 as uuidv4 } from 'uuid'
 import { NextResponse } from 'next/server'
 import { LlmChat, UserMessage } from 'emergentintegrations'
-import { SERVICES, LOCATIONS, JOBS, getJob, DEFAULT_OFFERINGS } from '@/lib/data'
+import { SERVICES, LOCATIONS, DEFAULT_OFFERINGS } from '@/lib/data'
 import { putObject, getObject, APP_NAME } from '@/lib/storage'
 import { sendApplicationEmail, sendLeadEmail, DEFAULT_RECIPIENT } from '@/lib/mailer'
 import { SEO_PAGES } from '@/lib/seo'
@@ -404,6 +404,13 @@ async function handleRoute(request, { params }) {
 
       if (!application.currentLocation || application.currentLocation.length > 200) {
         return handleCORS(NextResponse.json({ error: 'Current location is required (maximum 200 characters)' }, { status: 400 }))
+      }
+
+      // Only roles that are enabled in Admin → Jobs accept applications ("general" is the open application).
+      if (application.roleSlug && application.roleSlug !== 'general') {
+        const job = (await listContent('jobs')).find((j) => j.slug === application.roleSlug)
+        if (!job) return handleCORS(NextResponse.json({ error: 'This role is no longer accepting applications.' }, { status: 409 }))
+        application.role = job.title
       }
 
       // Upload resume to object storage (if provided)

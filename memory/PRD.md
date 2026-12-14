@@ -103,3 +103,10 @@ User ask: homepage must instantly say what the company does; 6 offerings admin-m
 
 ## Fix — legal name correction (2026-09-19)
 - User corrected: legal name is **PyTech Digital Private Limited** (no "IT"). Footer logo text + COMPANY.legalName reverted accordingly.
+
+## Update — Admin-managed jobs + grouped admin menu (2026-12-14)
+- **Careers roles are now managed in Admin → Jobs** (add / edit / delete / on-off switch). Stored with the existing CMS pattern: collection `cms_jobs`, `status: published` = live on /careers, `draft` = hidden. The 9 roles in `lib/data.js` (`JOBS`) are only the starting seed; admin edits override them, deletes leave a tombstone.
+- **/careers reads the database** (`listContent('jobs')`): only live roles are listed, the "open roles" count and Google `JobPosting` schema follow, and the apply dialog now shows responsibilities and requirements. Departments are free text (known ones keep their order via `orderDepartments`).
+- **Apply API** (`POST /api/careers/apply`): a `roleSlug` that is not live returns 409; `general` stays open. The saved role title comes from the job.
+- **Admin navigation:** the wrapping tab row is replaced by a grouped menu (Enquiries / Careers / Website content / Settings) — a sticky sidebar from 1280px, labelled pill rows below. The open section is kept in the URL hash (`/admin#jobs`).
+- No new dependencies, environment variables or migrations. Tests: `node --test tests/careers-jobs.test.cjs tests/careers-shortlist.test.cjs`.

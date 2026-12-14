@@ -1,3 +1,22 @@
+# Admin-managed jobs and grouped admin menu (2026-12-14)
+
+What changed:
+- Admin → Jobs: add, edit, delete and switch each careers role on or off. A new role appears on /careers as soon as it is saved; a role that is switched off disappears and stops accepting applications.
+- The 9 existing roles appear in Admin → Jobs automatically. Nothing needs to be re-entered and no database migration is needed (roles are stored in a new `cms_jobs` collection only when they are first edited).
+- /careers lists roles from the database, grouped by department, and the apply dialog shows each role's responsibilities and requirements.
+- Admin menu: the tab row that wrapped onto a second line is now a grouped menu — Enquiries, Careers, Website content, Settings. It is a sidebar on screens 1280px and wider and labelled rows on smaller screens.
+
+Deploy:
+1. Pull this branch (or `main` after the pull request is merged) on the server. Keep the existing environment files.
+2. In `frontend`: install with the existing command, run `yarn build` with the existing environment, then restart the website service.
+3. Check: open /admin → Jobs, switch one role off, confirm it is gone from /careers, switch it back on.
+
+No dependency or environment changes. Existing applications, leads and content are not touched.
+
+Tests (from the repository root): `node --test tests/careers-jobs.test.cjs tests/careers-shortlist.test.cjs`
+
+---
+
 # Careers shortlist and Work card update
 
 Changes:
