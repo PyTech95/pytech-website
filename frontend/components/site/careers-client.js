@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import { MapPin, Briefcase, Clock, ArrowRight, Upload, Loader2, CheckCircle2, PartyPopper, Rocket } from 'lucide-react';
-import { JOBS, JOB_DEPARTMENTS, COMPANY } from '@/lib/data';
+import { COMPANY } from '@/lib/data';
 import { Icon } from '@/components/site/icon';
 import { Reveal } from '@/components/site/reveal';
 import { Button } from '@/components/ui/button';
@@ -39,6 +39,7 @@ function ApplyForm({ job, onDone }) {
       Object.entries(values).forEach(([k, v]) => fd.append(k, v));
       if (file) fd.append('resume', file);
       const res = await fetch('/api/careers/apply', { method: 'POST', body: fd });
+      if (res.status === 409) { toast.error('This role is no longer accepting applications.'); return; }
       if (!res.ok) throw new Error('failed');
       onDone();
     } catch (err) {
@@ -78,7 +79,30 @@ function ApplyForm({ job, onDone }) {
   );
 }
 
-export function CareersClient() {
+function JobDetails({ job }) {
+  const sections = [['What you\u2019ll do', job.responsibilities], ['What we\u2019re looking for', job.requirements]].filter(([, items]) => items?.length);
+  return (
+    <div data-testid="job-details" className="space-y-4 border-b border-border pb-5">
+      <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
+        {job.department && <span className="rounded-full border border-primary/30 bg-primary/5 px-2.5 py-1 text-primary">{job.department}</span>}
+        {job.location && <span className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1"><MapPin className="h-3 w-3" /> {job.location}</span>}
+        {job.experience && <span className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1"><Briefcase className="h-3 w-3" /> {job.experience}</span>}
+        {job.type && <span className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1"><Clock className="h-3 w-3" /> {job.type}</span>}
+      </div>
+      {job.blurb && <p className="text-sm text-muted-foreground">{job.blurb}</p>}
+      {sections.map(([heading, items]) => (
+        <div key={heading}>
+          <h4 className="font-display text-sm font-semibold">{heading}</h4>
+          <ul className="mt-2 space-y-1.5 text-sm text-muted-foreground">
+            {items.map((item, i) => <li key={`${i}-${item}`} className="flex gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 flex-none text-primary" /><span>{item}</span></li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function CareersClient({ jobs = [], departments = [] }) {
   const [selected, setSelected] = useState(null);
   const [done, setDone] = useState(false);
 
@@ -103,7 +127,7 @@ export function CareersClient() {
           </motion.p>
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 }} className="mt-6 flex flex-wrap justify-center gap-2 text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5"><MapPin className="h-3.5 w-3.5" /> {COMPANY.hq}</span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5"><Briefcase className="h-3.5 w-3.5" /> {JOBS.length} open roles</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5"><Briefcase className="h-3.5 w-3.5" /> <span data-testid="open-roles-count">{jobs.length === 0 ? 'No open roles right now' : `${jobs.length} open role${jobs.length === 1 ? '' : 's'}`}</span></span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5"><Clock className="h-3.5 w-3.5" /> Full-time</span>
           </motion.div>
         </div>
@@ -126,26 +150,28 @@ export function CareersClient() {
 
       {/* Roles by department */}
       <section id="roles" className="container mx-auto scroll-mt-24 px-6 py-12 md:py-16">
-        {JOB_DEPARTMENTS.filter((d) => JOBS.some((j) => j.department === d)).map((dept) => (
+        {departments.map((dept) => (
           <div key={dept} className="mb-12">
             <Reveal>
               <h2 className="font-display text-2xl font-bold tracking-tight">{dept}</h2>
             </Reveal>
             <div className="mt-5 grid gap-4 md:grid-cols-2">
-              {JOBS.filter((j) => j.department === dept).map((job, i) => (
+              {jobs.filter((j) => j.department === dept).map((job, i) => (
                 <Reveal key={job.slug} delay={i * 0.05}>
                   <div className="group flex h-full flex-col rounded-2xl border border-border bg-card/50 p-6 transition-all hover:border-primary/40 hover:shadow-2xl">
                     <div className="flex items-start gap-3">
                       <span className="grid h-11 w-11 flex-none place-items-center rounded-xl border border-border bg-background text-primary"><Icon name={job.icon} className="h-5 w-5" /></span>
                       <div>
                         <h3 className="font-display text-lg font-semibold leading-snug">{job.title}</h3>
-                        <p className="mt-0.5 text-xs text-muted-foreground">{job.experience} · {job.type}</p>
+                        <p className="mt-0.5 text-xs text-muted-foreground">{[job.experience, job.type].filter(Boolean).join(' · ')}</p>
                       </div>
                     </div>
                     <p className="mt-3 text-sm text-muted-foreground">{job.blurb}</p>
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      <span className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground"><MapPin className="h-3 w-3" /> {job.location}</span>
-                    </div>
+                    {job.location && (
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground"><MapPin className="h-3 w-3" /> {job.location}</span>
+                      </div>
+                    )}
                     <div className="mt-auto pt-5">
                       <Button data-testid={`apply-btn-${job.slug}`} onClick={() => open(job)} variant="outline" className="w-full rounded-full group-hover:border-primary/50">
                         View & apply <ArrowRight className="ml-1 h-4 w-4" />
@@ -159,7 +185,7 @@ export function CareersClient() {
         ))}
         <Reveal>
           <div className="rounded-2xl border border-dashed border-border bg-card/30 p-8 text-center">
-            <p className="font-display text-lg font-semibold">Don&apos;t see your role?</p>
+            <p className="font-display text-lg font-semibold">{jobs.length ? 'Don\u2019t see your role?' : 'No open roles right now'}</p>
             <p className="mt-1 text-sm text-muted-foreground">We&apos;re always keen to meet great people. Send us a general application.</p>
             <Button onClick={() => open({ title: 'General application', slug: 'general' })} className="mt-4 rounded-full glow-brand">Apply anyway <ArrowRight className="ml-1 h-4 w-4" /></Button>
           </div>
@@ -168,7 +194,8 @@ export function CareersClient() {
 
       {/* Apply dialog */}
       <Dialog open={!!selected} onOpenChange={(o) => !o && close()}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg" data-testid="apply-dialog">
+        {/* For a role, start at the top of its details instead of jumping to the first form field (which opens the phone keyboard). */}
+        <DialogContent className="max-h-[90vh] overflow-y-auto focus:outline-none sm:max-w-xl" data-testid="apply-dialog" onOpenAutoFocus={(e) => { if (selected?.slug !== 'general') { e.preventDefault(); e.currentTarget.focus(); } }}>
           {done ? (
             <div className="py-6 text-center">
               <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-primary/15 text-primary"><PartyPopper className="h-7 w-7" /></span>
@@ -179,9 +206,11 @@ export function CareersClient() {
           ) : (
             <>
               <DialogHeader>
-                <DialogTitle className="font-display text-2xl">Apply — {selected?.title}</DialogTitle>
-                <DialogDescription>Fill in your details and attach your resume. We&apos;ll get back within a few days.</DialogDescription>
+                <DialogTitle className="font-display text-2xl">{selected?.title}</DialogTitle>
+                <DialogDescription>{selected?.slug === 'general' ? 'Fill in your details and attach your resume. We\u2019ll get back within a few days.' : 'Read about the role, then apply below. We\u2019ll get back within a few days.'}</DialogDescription>
               </DialogHeader>
+              {selected && selected.slug !== 'general' && <JobDetails job={selected} />}
+              {selected && selected.slug !== 'general' && <h4 className="font-display text-base font-semibold">Apply for this role</h4>}
               {selected && <ApplyForm job={selected} onDone={() => setDone(true)} />}
             </>
           )}

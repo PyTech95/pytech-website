@@ -2,6 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Admin only: the site <main> hides sideways overflow, which stops position:sticky from working inside it.
+   On the admin page use clip instead, so the section sidebar stays in view while scrolling. Public pages are untouched. */
+main:has([data-admin-shell]) { overflow-x: clip; }
 .cms-select { width: 100%; min-width: 0; height: 40px; border: 1px solid hsl(var(--input)); border-radius: 6px; background: hsl(var(--background)); padding: 0 12px; font-size: 14px; }
 .cms-prose { overflow-wrap: anywhere; min-width: 0; line-height: 1.8; }
 .cms-prose > * + * { margin-top: 1.2em; }

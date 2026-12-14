@@ -4,6 +4,16 @@ import { CMS_TYPES, listContent } from './cms';
 import { contentSchemas } from './content-validation';
 
 const json = (data, status = 200) => NextResponse.json(data, { status });
+const slugify = (value) => String(value || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80).replace(/-+$/, '');
+// Jobs get their URL key from the title, so admins never have to type one.
+async function freeSlug(title, items, col) {
+  const base = slugify(title) || `job-${randomUUID().slice(0, 8)}`;
+  for (let n = 1; n < 200; n++) {
+    const slug = n === 1 ? base : `${base}-${n}`;
+    if (!items.some((i) => i.slug === slug) && !(await col.findOne({ slug }, { projection: { _id: 0, slug: 1 } }))) return slug;
+  }
+  return `${base}-${randomUUID().slice(0, 8)}`;
+}
 export async function cmsRoute(request, route, db, admin) {
   const type = route.split('/')[2];
   if (!CMS_TYPES.includes(type) || route !== `/cms/${type}`) return json({ error: 'Not found' }, 404);
@@ -37,13 +47,15 @@ export async function cmsRoute(request, route, db, admin) {
   const items = await listContent(type, true);
   const existing = method === 'PUT' ? items.find((item) => item.id === body.id) : null;
   if (method === 'PUT' && !existing) return json({ error: 'Content not found' }, 404);
+  if (type === 'jobs' && method === 'POST' && !body.slug) body.slug = await freeSlug(body.title, items, col);
   if (existing && body.slug !== existing.slug) return json({ error: 'The URL cannot be changed after creation.' }, 400);
   const result = contentSchemas[type].safeParse(body);
   if (!result.success) return json({ error: result.error.issues[0].message }, 400);
   const value = result.data;
   if (value.status === 'published') {
     if (type === 'services' && (!value.summary || !value.features.length)) return json({ error: 'Published services need a summary and at least one feature.' }, 400);
-    if (type !== 'services' && !value.excerpt) return json({ error: 'Add an excerpt before publishing.' }, 400);
+    if (type === 'jobs' && !value.blurb) return json({ error: 'Add a short description before showing this job on the careers page.' }, 400);
+    if (['posts', 'cases'].includes(type) && !value.excerpt) return json({ error: 'Add an excerpt before publishing.' }, 400);
     if (type === 'posts' && !value.body.replace(/<[^>]*>/g, '').trim()) return json({ error: 'Add article text before publishing.' }, 400);
     if (type === 'cases' && !value.body.replace(/<[^>]*>/g, '').trim() && (!value.challenge || !value.solution)) return json({ error: 'Add the challenge and solution, or case study text before publishing.' }, 400);
   }

@@ -470,7 +470,13 @@ export const buildLocationFaqs = (location) => [
 
 // ---- Careers: open roles ----
 export const JOB_DEPARTMENTS = ['Sales', 'People', 'Engineering', 'Design', 'Marketing'];
+// Known departments keep the order above; departments created in Admin → Jobs follow alphabetically.
+export const orderDepartments = (names) => {
+  const used = [...new Set(names.filter(Boolean))];
+  return [...JOB_DEPARTMENTS.filter((d) => used.includes(d)), ...used.filter((d) => !JOB_DEPARTMENTS.includes(d)).sort((a, b) => a.localeCompare(b))];
+};
 
+// Starting set of roles. Live roles are managed in Admin → Jobs (see lib/cms.js); edits there override these.
 export const JOBS = [
   {
     slug: 'business-development-executive', title: 'Business Development Executive (BDE)', department: 'Sales',

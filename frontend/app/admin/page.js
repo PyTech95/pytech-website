@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import {
   MapPin, Search, Users, MessagesSquare, RefreshCw, Mail, Phone, Building2, Clock, Bot, User, Lock, LogOut, Flame,
-  FolderGit2, FileText, Settings2, Download, Plus, Trash2, Star, Save, Send, ExternalLink, Briefcase, Tags,
+  FolderGit2, FileText, Settings2, Download, Plus, Trash2, Star, Save, Send, ExternalLink, Briefcase, Tags, Inbox, BookOpen,
 } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -15,10 +15,12 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { ContentManager } from '@/components/admin/content-manager';
+import { JobsManager } from '@/components/admin/jobs-manager';
 import { ImageField } from '@/components/admin/image-field';
 import { useServices } from '@/components/site/content-provider';
 
 const KEY_STORE = 'pytech-admin-key';
+const TABS = ['chats', 'leads', 'jobs', 'applications', 'projects', 'posts', 'cases', 'services', 'offerings', 'seo', 'settings'];
 const fmt = (d) => { try { return new Date(d).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }); } catch { return ''; } };
 
 const TIER_META = {
@@ -51,6 +53,9 @@ export default function AdminPage() {
   const visibleApplications = applications.filter((a) => !starredOnly || a.starred === true);
   const starredCount = applications.filter((a) => a.starred === true).length;
   const [offerings, setOfferings] = useState([]);
+  const [jobs, setJobs] = useState([]);
+  const [tab, setTab] = useState('chats');
+  const [wide, setWide] = useState(false);
   const [q, setQ] = useState('');
   const [tierFilter, setTierFilter] = useState('all');
   const [loading, setLoading] = useState(false);
@@ -61,6 +66,21 @@ export default function AdminPage() {
   }, []);
 
   useEffect(() => { if (authed && key) load(key); }, [authed, key]);
+
+  // Keep the open section in the URL (#jobs, #leads…) so a page refresh returns to it.
+  useEffect(() => {
+    const fromUrl = window.location.hash.slice(1);
+    if (TABS.includes(fromUrl)) setTab(fromUrl);
+    const media = window.matchMedia('(min-width: 1280px)');
+    const sync = () => setWide(media.matches);
+    sync();
+    media.addEventListener('change', sync);
+    return () => media.removeEventListener('change', sync);
+  }, []);
+  function selectTab(value) {
+    setTab(value);
+    window.history.replaceState(null, '', `#${value}`);
+  }
 
   async function toggleApplicationStar(application) {
     setSavingStars((ids) => [...ids, application.id]);
@@ -89,7 +109,14 @@ export default function AdminPage() {
 
   function logout() {
     window.localStorage.removeItem(KEY_STORE);
-    setKey(''); setAuthed(false); setPwd(''); setLeads([]); setSessions([]); setProjects([]); setApplications([]); setOfferings([]);
+    setKey(''); setAuthed(false); setPwd(''); setLeads([]); setSessions([]); setProjects([]); setApplications([]); setOfferings([]); setJobs([]);
+  }
+
+  async function loadJobs(k = key) {
+    const res = await fetch('/api/cms/jobs?admin=1', { headers: { 'x-admin-key': k } });
+    if (!res.ok) throw new Error('Could not load jobs. Please refresh and try again.');
+    const data = await res.json();
+    setJobs(Array.isArray(data?.items) ? data.items : []);
   }
 
   async function load(k) {
@@ -125,6 +152,7 @@ export default function AdminPage() {
       setProjects(Array.isArray(p?.projects) ? p.projects : []);
       setApplications(Array.isArray(a) ? a : []);
       setOfferings(Array.isArray(o?.offerings) ? o.offerings : []);
+      await loadJobs(k);
     } catch (e) { toast.error('Could not load admin data. Please refresh and try again.'); }
     setLoading(false);
   }
@@ -167,44 +195,79 @@ export default function AdminPage() {
     );
   }
 
+  const liveJobs = jobs.filter((j) => j.status === 'published').length;
+  const nav = [
+    { label: 'Enquiries', items: [
+      { value: 'chats', label: 'Chats', icon: MessagesSquare, count: sessions.length },
+      { value: 'leads', label: 'Leads', icon: Users, count: leads.length },
+    ] },
+    { label: 'Careers', items: [
+      { value: 'jobs', label: 'Jobs', icon: Briefcase, count: liveJobs },
+      { value: 'applications', label: 'Applications', icon: Inbox, count: applications.length },
+    ] },
+    { label: 'Website content', items: [
+      { value: 'projects', label: 'Projects', icon: FolderGit2, count: projects.length },
+      { value: 'posts', label: 'Blog / News', icon: FileText },
+      { value: 'cases', label: 'Case Studies', icon: BookOpen },
+      { value: 'services', label: 'Services', icon: Settings2 },
+      { value: 'offerings', label: 'Offerings & Pricing', icon: Tags, count: offerings.length },
+    ] },
+    { label: 'Settings', items: [
+      { value: 'seo', label: 'SEO', icon: Search },
+      { value: 'settings', label: 'Email', icon: Mail },
+    ] },
+  ];
+
   return (
-    <div className="container mx-auto min-h-screen px-6 pb-20 pt-28 md:pt-32">
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="font-display text-sm font-semibold uppercase tracking-[0.2em] text-primary">Internal</p>
-          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight md:text-4xl">Admin dashboard</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Content, projects, enquiries &amp; careers.</p>
+    <Tabs data-admin-shell value={tab} onValueChange={selectTab} orientation={wide ? 'vertical' : 'horizontal'} className="mx-auto min-h-screen w-full max-w-[1600px] px-6 pb-20 pt-28 xl:grid xl:grid-cols-[224px_minmax(0,1fr)] xl:content-start xl:gap-x-8">
+      <div className="xl:col-start-2 xl:row-start-1">
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="font-display text-sm font-semibold uppercase tracking-[0.2em] text-primary">Internal</p>
+            <h1 className="mt-1 font-display text-3xl font-bold tracking-tight md:text-4xl">Admin dashboard</h1>
+            <p className="mt-1 text-sm text-muted-foreground">Content, projects, enquiries &amp; careers.</p>
+          </div>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => load(key)} className="rounded-full" disabled={loading}>
+              <RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
+            </Button>
+            <Button variant="ghost" onClick={logout} className="rounded-full text-muted-foreground"><LogOut className="mr-2 h-4 w-4" /> Logout</Button>
+          </div>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={() => load(key)} className="rounded-full" disabled={loading}>
-            <RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
-          </Button>
-          <Button variant="ghost" onClick={logout} className="rounded-full text-muted-foreground"><LogOut className="mr-2 h-4 w-4" /> Logout</Button>
+
+        <div className="relative mt-6 max-w-md">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search leads & conversations…" className="rounded-full pl-9" />
         </div>
       </div>
 
-      <div className="relative mt-6 max-w-md">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search leads & conversations…" className="rounded-full pl-9" />
-      </div>
+      {/* Sections grouped by purpose: a sidebar on wide screens (1280px+), labelled rows of pills on smaller ones. */}
+      <TabsList aria-label="Admin sections" data-testid="admin-nav" className="mt-8 flex h-auto w-full flex-wrap items-start justify-start gap-x-6 gap-y-4 rounded-2xl border border-border bg-card/50 p-3 xl:sticky xl:top-28 xl:col-start-1 xl:row-span-2 xl:row-start-1 xl:mt-0 xl:max-h-[calc(100vh-8rem)] xl:flex-col xl:flex-nowrap xl:items-stretch xl:gap-2.5 xl:self-start xl:overflow-y-auto xl:p-2">
+        {nav.map((group) => (
+          <div key={group.label} className="min-w-0">
+            <p className="px-3 pb-1 text-[11px] font-semibold uppercase leading-4 tracking-widest text-muted-foreground/70">{group.label}</p>
+            <div className="flex flex-wrap gap-1 xl:flex-col xl:flex-nowrap xl:gap-0.5">
+              {group.items.map(({ value, label, icon: NavIcon, count }) => (
+                <TabsTrigger key={value} value={value} data-testid={`tab-${value}`} className="justify-start gap-2.5 rounded-lg px-3 py-1.5 hover:bg-muted hover:text-foreground data-[state=active]:bg-primary/10 data-[state=active]:text-foreground data-[state=active]:shadow-none xl:w-full [&[data-state=active]>svg]:text-primary">
+                  <NavIcon className="h-4 w-4 flex-none" /> {label}
+                  {count != null && <Badge variant="secondary" className="ml-1 rounded-full py-0 xl:ml-auto">{count}</Badge>}
+                </TabsTrigger>
+              ))}
+            </div>
+          </div>
+        ))}
+      </TabsList>
 
-      <Tabs defaultValue="chats" className="mt-8">
-        <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1 rounded-lg">
-          <TabsTrigger value="chats" className="rounded-full gap-2"><MessagesSquare className="h-4 w-4" /> Chats <Badge variant="secondary" className="ml-1 rounded-full">{sessions.length}</Badge></TabsTrigger>
-          <TabsTrigger value="leads" className="rounded-full gap-2"><Users className="h-4 w-4" /> Leads <Badge variant="secondary" className="ml-1 rounded-full">{leads.length}</Badge></TabsTrigger>
-          <TabsTrigger value="projects" data-testid="tab-projects" className="rounded-full gap-2"><FolderGit2 className="h-4 w-4" /> Projects <Badge variant="secondary" className="ml-1 rounded-full">{projects.length}</Badge></TabsTrigger>
-          <TabsTrigger value="posts" data-testid="tab-posts" className="rounded-full gap-2"><FileText className="h-4 w-4" /> Blog / News</TabsTrigger>
-          <TabsTrigger value="cases" data-testid="tab-cases" className="rounded-full gap-2"><FolderGit2 className="h-4 w-4" /> Case Studies</TabsTrigger>
-          <TabsTrigger value="services" data-testid="tab-services" className="rounded-full gap-2"><Settings2 className="h-4 w-4" /> Services</TabsTrigger>
-          <TabsTrigger value="offerings" data-testid="tab-offerings" className="rounded-full gap-2"><Tags className="h-4 w-4" /> Offerings &amp; Pricing <Badge variant="secondary" className="ml-1 rounded-full">{offerings.length}</Badge></TabsTrigger>
-          <TabsTrigger value="applications" className="rounded-full gap-2"><Briefcase className="h-4 w-4" /> Applications <Badge variant="secondary" className="ml-1 rounded-full">{applications.length}</Badge></TabsTrigger>
-          <TabsTrigger value="seo" data-testid="tab-seo" className="rounded-full gap-2"><Search className="h-4 w-4" /> SEO</TabsTrigger>
-          <TabsTrigger value="settings" className="rounded-full gap-2"><Settings2 className="h-4 w-4" /> Email</TabsTrigger>
-        </TabsList>
+      <div className="mt-6 min-w-0 xl:col-start-2 xl:row-start-2">
+        {['posts', 'cases', 'services'].map((type) => <TabsContent key={type} value={type} className="mt-0 min-w-0"><ContentManager type={type} adminKey={key} /></TabsContent>)}
 
-        {['posts', 'cases', 'services'].map((type) => <TabsContent key={type} value={type} className="mt-8 min-w-0"><ContentManager type={type} adminKey={key} /></TabsContent>)}
+        {/* JOBS (careers page roles) */}
+        <TabsContent value="jobs" className="mt-0 min-w-0">
+          <JobsManager adminKey={key} jobs={jobs} loading={loading} reload={() => loadJobs(key)} applications={applications} />
+        </TabsContent>
+
         {/* CONVERSATIONS */}
-        <TabsContent value="chats" className="mt-6">
+        <TabsContent value="chats" className="mt-0">
           <div className="mb-4 flex flex-wrap gap-2">
             {['all', 'hot', 'warm', 'cold', 'unscored'].map((t) => (
               <button key={t} onClick={() => setTierFilter(t)} className={`rounded-full border px-3 py-1.5 text-xs font-medium capitalize transition-colors ${tierFilter === t ? 'border-primary bg-primary/10 text-foreground' : 'border-border text-muted-foreground hover:text-foreground'}`}>
@@ -250,11 +313,11 @@ export default function AdminPage() {
         </TabsContent>
 
         {/* LEADS */}
-        <TabsContent value="leads" className="mt-6">
+        <TabsContent value="leads" className="mt-0">
           {fLeads.length === 0 ? (
             <Empty loading={loading} label="No leads yet. Lead form submissions appear here." />
           ) : (
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
               {fLeads.map((l) => (
                 <div key={l.id} className="rounded-2xl border border-border bg-card/50 p-5">
                   <div className="flex items-start justify-between gap-2">
@@ -286,17 +349,17 @@ export default function AdminPage() {
         </TabsContent>
 
         {/* PROJECTS */}
-        <TabsContent value="projects" className="mt-6">
+        <TabsContent value="projects" className="mt-0">
           <ProjectsManager adminKey={key} projects={projects} reload={() => load(key)} />
         </TabsContent>
 
         {/* OFFERINGS & PRICING */}
-        <TabsContent value="offerings" className="mt-6">
+        <TabsContent value="offerings" className="mt-0">
           <OfferingsManager adminKey={key} offerings={offerings} reload={() => load(key)} />
         </TabsContent>
 
         {/* APPLICATIONS */}
-        <TabsContent value="applications" className="mt-6">
+        <TabsContent value="applications" className="mt-0">
           <div className="mb-5 flex flex-wrap gap-2">
             <Button variant={starredOnly ? 'outline' : 'default'} aria-pressed={!starredOnly} onClick={() => setStarredOnly(false)}>All Applications ({applications.length})</Button>
             <Button variant={starredOnly ? 'default' : 'outline'} aria-pressed={starredOnly} onClick={() => setStarredOnly(true)}><Star className="mr-2 h-4 w-4" /> Starred ({starredCount})</Button>
@@ -340,16 +403,16 @@ export default function AdminPage() {
         </TabsContent>
 
         {/* SEO */}
-        <TabsContent value="seo" className="mt-6">
+        <TabsContent value="seo" className="mt-0">
           <SeoManager adminKey={key} />
         </TabsContent>
 
         {/* EMAIL SETTINGS */}
-        <TabsContent value="settings" className="mt-6">
+        <TabsContent value="settings" className="mt-0">
           <EmailSettings adminKey={key} />
         </TabsContent>
-      </Tabs>
-    </div>
+      </div>
+    </Tabs>
   );
 }
 
