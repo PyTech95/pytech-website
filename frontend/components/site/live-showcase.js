@@ -4,37 +4,17 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import useSWR from 'swr';
 import { Apple, ArrowRight, ArrowUpRight, Globe2, Play, Smartphone } from 'lucide-react';
-import { LIVE_APPS, PLAY_STORE_DEVELOPER_URL, APP_STORE_DEVELOPER_URL } from '@/lib/data';
+import { PLAY_STORE_DEVELOPER_URL, APP_STORE_DEVELOPER_URL } from '@/lib/data';
+import { isStoreApp } from '@/lib/live-apps';
 import { contentFetcher } from './content-provider';
 
-// "Live now": apps on Google Play / the App Store and live websites.
-// Apps = LIVE_APPS (lib/data.js) + any Admin project with a store link. Websites = Admin projects with a website URL.
+// "Live now": apps on Google Play / the App Store and live websites — all managed in Admin → Projects.
+// Apps = projects with a Play Store or App Store link (the built-in list in lib/data.js is copied there once).
+// Websites = projects with a website URL.
 
 const hostOf = (url) => {
   try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; }
 };
-const storeKey = (url) => {
-  try {
-    const u = new URL(url);
-    return (u.searchParams.get('id') || u.pathname.split('/').filter(Boolean).pop() || url).toLowerCase();
-  } catch { return String(url).toLowerCase(); }
-};
-
-// An Admin project that shares a store link with a built-in app is combined with it: fields filled in Admin win,
-// empty ones (for example the other store's link, the icon) keep the built-in value. Other Admin apps are added after.
-const keysOf = (app) => [app.playStoreUrl, app.appStoreUrl].filter(Boolean).map(storeKey);
-const filled = (obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== '' && v != null && !(Array.isArray(v) && !v.length)));
-function mergeApps(projects) {
-  const extra = [];
-  const merged = LIVE_APPS.map((a) => ({ ...a }));
-  for (const p of projects.filter((x) => x.playStoreUrl || x.appStoreUrl)) {
-    const keys = keysOf(p);
-    const i = merged.findIndex((a) => keysOf(a).some((k) => keys.includes(k)));
-    if (i >= 0) merged[i] = { ...merged[i], ...filled(p), id: p.id || merged[i].id };
-    else extra.push(p);
-  }
-  return [...merged, ...extra];
-}
 
 function AppIcon({ app }) {
   const [failed, setFailed] = useState(false);
@@ -104,7 +84,7 @@ const HOME_LIMIT = 6;
 export function LiveAppsHome() {
   const { data } = useSWR('/api/projects', contentFetcher);
   const projects = data?.projects || [];
-  const apps = mergeApps(projects);
+  const apps = projects.filter(isStoreApp);
   const sites = projects.filter((p) => p.url).length;
   if (!apps.length) return null;
   return (
@@ -135,7 +115,7 @@ export function LiveAppsHome() {
 export function LiveShowcase() {
   const { data } = useSWR('/api/projects', contentFetcher);
   const projects = data?.projects || [];
-  const apps = mergeApps(projects);
+  const apps = projects.filter(isStoreApp);
   const sites = projects.filter((p) => p.url);
   const android = apps.filter((p) => p.playStoreUrl).length;
   const ios = apps.filter((p) => p.appStoreUrl).length;

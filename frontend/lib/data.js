@@ -26,9 +26,8 @@ export const whatsappLink = (text) =>
   `https://wa.me/${COMPANY.whatsapp}?text=${encodeURIComponent(text || 'Hi PyTech Digital, I would like to discuss a project.')}`;
 
 // ---- Apps live on Google Play and the App Store (developer: PyTech Digital / PYTECH DIGITAL PRIVATE LIMITED) ----
-// Shown on the home page and on /work → "Live now". Each card shows a Google Play and/or App Store button.
-// Projects saved in Admin with a Play Store / App Store link are added automatically; an Admin project with the
-// same store link replaces the entry here (use that to add an App Store link once an app is approved).
+// Starting list only: on the first /api/projects request these are copied into Admin → Projects
+// (see lib/live-apps.js). After that, add, edit or delete apps in Admin; changes here do not re-add them.
 export const PLAY_STORE_DEVELOPER_URL = 'https://play.google.com/store/apps/developer?id=PyTech+Digital';
 export const APP_STORE_DEVELOPER_URL = 'https://apps.apple.com/in/developer/pytech-digital-private-limited/id6774567225';
 export const LIVE_APPS = [
