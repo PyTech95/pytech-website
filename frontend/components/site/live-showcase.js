@@ -20,11 +20,20 @@ const storeKey = (url) => {
   } catch { return String(url).toLowerCase(); }
 };
 
+// An Admin project that shares a store link with a built-in app is combined with it: fields filled in Admin win,
+// empty ones (for example the other store's link, the icon) keep the built-in value. Other Admin apps are added after.
+const keysOf = (app) => [app.playStoreUrl, app.appStoreUrl].filter(Boolean).map(storeKey);
+const filled = (obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== '' && v != null && !(Array.isArray(v) && !v.length)));
 function mergeApps(projects) {
-  const fromAdmin = projects.filter((p) => p.playStoreUrl || p.appStoreUrl);
-  const taken = new Set(fromAdmin.flatMap((p) => [p.playStoreUrl, p.appStoreUrl].filter(Boolean).map(storeKey)));
-  const builtIn = LIVE_APPS.filter((a) => ![a.playStoreUrl, a.appStoreUrl].filter(Boolean).some((u) => taken.has(storeKey(u))));
-  return [...builtIn, ...fromAdmin];
+  const extra = [];
+  const merged = LIVE_APPS.map((a) => ({ ...a }));
+  for (const p of projects.filter((x) => x.playStoreUrl || x.appStoreUrl)) {
+    const keys = keysOf(p);
+    const i = merged.findIndex((a) => keysOf(a).some((k) => keys.includes(k)));
+    if (i >= 0) merged[i] = { ...merged[i], ...filled(p), id: p.id || merged[i].id };
+    else extra.push(p);
+  }
+  return [...merged, ...extra];
 }
 
 function AppIcon({ app }) {

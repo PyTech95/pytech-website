@@ -6,7 +6,7 @@ What changed:
 - Home page: heading reads "Live on Google Play & App Store"; the first 6 apps are shown with "View all 10 apps" → /work#apps; links to both developer pages.
 - SocraQuest is App Store only (its Play Store page is gone). Dhanvantri Global Rise, Swansetu and Alee Club show Google Play only until Apple approves them.
 
-When an iOS app is approved: Admin → Projects → add (or edit) the project with BOTH its Play Store link and the new App Store link. It replaces the built-in card, so the card then shows both buttons.
+When an iOS app is approved: Admin → Projects → add (or edit) the project and paste the App Store link. The short form `https://apps.apple.com/in/app/id<Apple ID>` works. If the project shares a store link with a built-in app, the two are combined into one card: anything filled in Admin wins, anything left empty (the other store's link, the icon, the description) keeps the built-in value.
 
 ---
 
