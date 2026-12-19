@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import useSWR from 'swr';
-import { ArrowRight, ArrowUpRight, Globe2, Play, Smartphone } from 'lucide-react';
-import { LIVE_APPS, PLAY_STORE_DEVELOPER_URL } from '@/lib/data';
+import { Apple, ArrowRight, ArrowUpRight, Globe2, Play, Smartphone } from 'lucide-react';
+import { LIVE_APPS, PLAY_STORE_DEVELOPER_URL, APP_STORE_DEVELOPER_URL } from '@/lib/data';
 import { contentFetcher } from './content-provider';
 
 // "Live now": apps on Google Play / the App Store and live websites.
@@ -66,7 +66,7 @@ function AppCards({ apps }) {
           {a.description && <p className="line-clamp-2 text-sm text-muted-foreground">{a.description}</p>}
           <div className="mt-auto flex flex-wrap gap-2">
             {a.playStoreUrl && <StoreButton href={a.playStoreUrl} icon={Play} small="Get it on" big="Google Play" testId={`live-app-play-${a.id}`} />}
-            {a.appStoreUrl && <StoreButton href={a.appStoreUrl} icon={Smartphone} small="Download on the" big="App Store" testId={`live-app-ios-${a.id}`} />}
+            {a.appStoreUrl && <StoreButton href={a.appStoreUrl} icon={Apple} small="Download on the" big="App Store" testId={`live-app-ios-${a.id}`} />}
           </div>
         </article>
       ))}
@@ -74,14 +74,22 @@ function AppCards({ apps }) {
   );
 }
 
-function PlayDeveloperLink() {
+function DeveloperLinks({ apps }) {
+  const link = 'inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline';
   return (
-    <a href={PLAY_STORE_DEVELOPER_URL} target="_blank" rel="noopener noreferrer" data-testid="play-developer-link"
-      className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
-      All our apps on Google Play <ArrowUpRight className="h-4 w-4" />
-    </a>
+    <>
+      {apps.some((a) => a.playStoreUrl) && <a href={PLAY_STORE_DEVELOPER_URL} target="_blank" rel="noopener noreferrer" data-testid="play-developer-link" className={link}>All our apps on Google Play <ArrowUpRight className="h-4 w-4" /></a>}
+      {apps.some((a) => a.appStoreUrl) && <a href={APP_STORE_DEVELOPER_URL} target="_blank" rel="noopener noreferrer" data-testid="appstore-developer-link" className={link}>All our apps on the App Store <ArrowUpRight className="h-4 w-4" /></a>}
+    </>
   );
 }
+
+const storesLabel = (apps) => {
+  const play = apps.some((a) => a.playStoreUrl);
+  const ios = apps.some((a) => a.appStoreUrl);
+  return play && ios ? 'Google Play & App Store' : ios ? 'the App Store' : 'Google Play';
+};
+const HOME_LIMIT = 6;
 
 // Home page: apps only, with links to the full list.
 export function LiveAppsHome() {
@@ -94,15 +102,22 @@ export function LiveAppsHome() {
     <section id="apps" data-testid="home-live-apps" className="container mx-auto scroll-mt-32 px-6 py-8 md:py-16">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-display text-sm font-semibold uppercase tracking-[0.2em] text-primary">Live on Google Play</p>
+          <p className="font-display text-sm font-semibold uppercase tracking-[0.2em] text-primary">Live on {storesLabel(apps)}</p>
           <h2 className="mt-2 font-display text-3xl font-bold tracking-tight md:text-4xl">{apps.length} apps by PyTech Digital you can install today.</h2>
         </div>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <PlayDeveloperLink />
+          <DeveloperLinks apps={apps} />
           {sites > 0 && <Link href="/work#websites" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">{sites} live websites <ArrowRight className="h-4 w-4" /></Link>}
         </div>
       </div>
-      <div className="mt-8"><AppCards apps={apps} /></div>
+      <div className="mt-8"><AppCards apps={apps.slice(0, HOME_LIMIT)} /></div>
+      {apps.length > HOME_LIMIT && (
+        <div className="mt-6 text-center">
+          <Link href="/work#apps" data-testid="home-all-apps" className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-5 py-2.5 text-sm font-medium transition-colors hover:border-primary/50">
+            View all {apps.length} apps <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      )}
     </section>
   );
 }
@@ -127,7 +142,7 @@ export function LiveShowcase() {
         </div>
         <div className="flex flex-wrap gap-2 text-sm">
           {android > 0 && <a href="#apps" className="rounded-full border border-border bg-card px-4 py-2 font-medium hover:border-primary/50"><Play className="mr-1.5 inline h-4 w-4 text-primary" />{android} on Play Store</a>}
-          {ios > 0 && <a href="#apps" className="rounded-full border border-border bg-card px-4 py-2 font-medium hover:border-primary/50"><Smartphone className="mr-1.5 inline h-4 w-4 text-primary" />{ios} on App Store</a>}
+          {ios > 0 && <a href="#apps" className="rounded-full border border-border bg-card px-4 py-2 font-medium hover:border-primary/50"><Apple className="mr-1.5 inline h-4 w-4 text-primary" />{ios} on App Store</a>}
           {sites.length > 0 && <a href="#websites" className="rounded-full border border-border bg-card px-4 py-2 font-medium hover:border-primary/50"><Globe2 className="mr-1.5 inline h-4 w-4 text-primary" />{sites.length} {sites.length === 1 ? 'website' : 'websites'} live</a>}
         </div>
       </div>
@@ -135,8 +150,8 @@ export function LiveShowcase() {
       {apps.length > 0 && (
         <div id="apps" className="mt-10 scroll-mt-32">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="font-display text-xl font-semibold">Apps on Play Store &amp; App Store</h3>
-            <PlayDeveloperLink />
+            <h3 className="font-display text-xl font-semibold">Apps on {storesLabel(apps)}</h3>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2"><DeveloperLinks apps={apps} /></div>
           </div>
           <div className="mt-4"><AppCards apps={apps} /></div>
         </div>

@@ -1,3 +1,15 @@
+# All Play Store + App Store apps, both buttons on each card (2026-12-19, third update)
+
+What changed:
+- `LIVE_APPS` now lists all 10 apps of the PyTech Digital developer accounts: TonYoga, Moonlight Neurocare, FNJEE, Farmer Foods, GoBnB, SocraQuest, NekSathi, Dhanvantri Global Rise, Swansetu, Alee Club.
+- Each card shows "Get it on Google Play" and/or "Download on the App Store"; each button opens that store's listing.
+- Home page: heading reads "Live on Google Play & App Store"; the first 6 apps are shown with "View all 10 apps" → /work#apps; links to both developer pages.
+- SocraQuest is App Store only (its Play Store page is gone). Dhanvantri Global Rise, Swansetu and Alee Club show Google Play only until Apple approves them.
+
+When an iOS app is approved: Admin → Projects → add (or edit) the project with BOTH its Play Store link and the new App Store link. It replaces the built-in card, so the card then shows both buttons.
+
+---
+
 # Play Store apps shown on the site (2026-12-19, second update)
 
 What changed:

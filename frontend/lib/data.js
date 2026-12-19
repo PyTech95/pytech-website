@@ -25,26 +25,21 @@ export const COMPANY = {
 export const whatsappLink = (text) =>
   `https://wa.me/${COMPANY.whatsapp}?text=${encodeURIComponent(text || 'Hi PyTech Digital, I would like to discuss a project.')}`;
 
-// ---- Apps live on Google Play under the "PyTech Digital" developer account ----
-// Shown on the home page and on /work → "Live now". Projects saved in Admin with a Play Store /
-// App Store link are added to this list automatically (a project with the same store link replaces the entry here).
+// ---- Apps live on Google Play and the App Store (developer: PyTech Digital / PYTECH DIGITAL PRIVATE LIMITED) ----
+// Shown on the home page and on /work → "Live now". Each card shows a Google Play and/or App Store button.
+// Projects saved in Admin with a Play Store / App Store link are added automatically; an Admin project with the
+// same store link replaces the entry here (use that to add an App Store link once an app is approved).
 export const PLAY_STORE_DEVELOPER_URL = 'https://play.google.com/store/apps/developer?id=PyTech+Digital';
+export const APP_STORE_DEVELOPER_URL = 'https://apps.apple.com/in/developer/pytech-digital-private-limited/id6774567225';
 export const LIVE_APPS = [
-  {
-    id: 'app-neksathi',
-    name: 'NekSathi',
-    category: 'Tools',
-    description: 'SOS alerts with live location sharing, Smart QR tags for lost items and in-app voice calls.',
-    playStoreUrl: 'https://play.google.com/store/apps/details?id=com.neksathi.app',
-    image: 'https://play-lh.googleusercontent.com/HQI-pCtbPKrbmu6gycl_SrPVqxuAJgPKKK1Flb3t0-KmBRUQnbugjBVTVXxgTT0XumHJ1BalVxt-8IOifHzqqRQ=w240-h480',
-  },
   {
     id: 'app-tonyoga',
     name: 'TonYoga',
     category: 'Health & Fitness',
     description: 'Yoga classes, programmes, meditation and guided practice in one app.',
     playStoreUrl: 'https://play.google.com/store/apps/details?id=com.tonyoga.app',
-    image: 'https://play-lh.googleusercontent.com/B0tlMqEi-9pVE1pS0OzTn8ukUVw9XdMT7iVykfdhIuZospTVhKnH-R0fAbUGsh6-MXYj1Fn5I-MNLqajBAGByQ=w240-h480',
+    appStoreUrl: 'https://apps.apple.com/in/app/tonyoga/id6812641836',
+    image: 'https://play-lh.googleusercontent.com/B0tlMqEi-9pVE1pS0OzTn8ukUVw9XdMT7iVykfdhIuZospTVhKnH-R0fAbUGsh6-MXYj1Fn5I-MNLqajBAGByQ=s256',
   },
   {
     id: 'app-moonlight-neurocare',
@@ -52,7 +47,75 @@ export const LIVE_APPS = [
     category: 'Medical',
     description: 'Therapy sessions, progress tracking, home practice and payments for the centre\u2019s families.',
     playStoreUrl: 'https://play.google.com/store/apps/details?id=com.moonlightneurocare.app',
-    image: 'https://play-lh.googleusercontent.com/I3RAc82KiiKtcbjr7F7lYZPOsxN2VyimO_U0FpX46mVpa27wf-rzaFg3455OGkhQlPM7r2c9Qy8Yj3vN4RA4hQ=w240-h480',
+    appStoreUrl: 'https://apps.apple.com/in/app/moonlight-neurocare/id6826497974',
+    image: 'https://play-lh.googleusercontent.com/I3RAc82KiiKtcbjr7F7lYZPOsxN2VyimO_U0FpX46mVpa27wf-rzaFg3455OGkhQlPM7r2c9Qy8Yj3vN4RA4hQ=s256',
+  },
+  {
+    id: 'app-fnjee',
+    name: 'FNJEE: JEE & NEET Mock Tests',
+    category: 'Education',
+    description: 'CBT-style mock tests, chapter-wise practice and AI doubt help for JEE and NEET aspirants.',
+    playStoreUrl: 'https://play.google.com/store/apps/details?id=com.fnjee.app',
+    appStoreUrl: 'https://apps.apple.com/in/app/fnjee-jee-neet-mock-tests/id6841083579',
+    image: 'https://play-lh.googleusercontent.com/G7HXiNqxG4o0mQm8yLaEr9igLAYu9iGwXn4h06hwusu1Tt_jjx8ynNPscsIpqeldzl_Hk1GQBX9OyRUIGbTf3Fc=s256',
+  },
+  {
+    id: 'app-farmer-foods',
+    name: 'Farmer Foods',
+    category: 'Food & Drink',
+    description: 'Desi ghee, chakki atta, fresh vegetables and pure-veg tiffin delivered from the farm to your door.',
+    playStoreUrl: 'https://play.google.com/store/apps/details?id=in.farmerfoods.app',
+    appStoreUrl: 'https://apps.apple.com/in/app/farmer-foods/id6846402862',
+    image: 'https://play-lh.googleusercontent.com/pcsb/AEecphZJI5mczPDPQMo7435h163gkHHJAZiS7_GDYIyh_HC29M1WnGGkXl3J8iwrTNdMFyGxMFa8QOO-MLWigCgjSdD6eT3lRg=s256',
+  },
+  {
+    id: 'app-gobnb',
+    name: 'GoBnB \u2013 Stays in India',
+    category: 'Travel',
+    description: 'Book homestays, villas and resorts across India; hosts list their property free with 0% commission.',
+    playStoreUrl: 'https://play.google.com/store/apps/details?id=com.gobnb.app',
+    appStoreUrl: 'https://apps.apple.com/in/app/gobnb-stays-in-india/id6846188631',
+    image: 'https://play-lh.googleusercontent.com/pcsb/AEecphavV2AEvrI4xc3GxvQKUwsYz1vWPEv4SKIwLhiD2Se3il5IQ3mvdpQXo0uOLYPaboSeM7BGzIKCup_xxtm00b0WF-W-elE=s256',
+  },
+  {
+    id: 'app-socraquest',
+    name: 'SocraQuest',
+    category: 'Education',
+    description: 'Daily learning assessments and quiz-based practice to master concepts.',
+    appStoreUrl: 'https://apps.apple.com/in/app/socraquest/id6829298325',
+    image: 'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/16/b4/27/16b427df-49d9-c727-9d66-e5345c359b3c/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/256x256bb.png',
+  },
+  {
+    id: 'app-neksathi',
+    name: 'NekSathi',
+    category: 'Tools',
+    description: 'SOS alerts with live location sharing, Smart QR tags for lost items and in-app voice calls.',
+    playStoreUrl: 'https://play.google.com/store/apps/details?id=com.neksathi.app',
+    image: 'https://play-lh.googleusercontent.com/HQI-pCtbPKrbmu6gycl_SrPVqxuAJgPKKK1Flb3t0-KmBRUQnbugjBVTVXxgTT0XumHJ1BalVxt-8IOifHzqqRQ=s256',
+  },
+  {
+    id: 'app-dhanvantri',
+    name: 'Dhanvantri Global Rise',
+    category: 'Business',
+    description: 'Official app for Dhanvantri Direct Sellers: orders, team and wallet in one place.',
+    playStoreUrl: 'https://play.google.com/store/apps/details?id=com.dhanvantriglobalrise.app',
+    image: 'https://play-lh.googleusercontent.com/pcsb/AEecphZ7W8fvmHQP-RV6y1V8I8HUUIY7WwqnLsdQGpomzspBHVU7Fs-GaeigxxnznTP2WdQxUPrZvkBSIkRgAHv_cY2VqK3SAIFb=s256',
+  },
+  {
+    id: 'app-swansetu',
+    name: 'Swansetu \u2013 Lab Tests at Home',
+    category: 'Medical',
+    description: 'Book lab tests with home sample collection in Gurugram, plus medicine delivery.',
+    playStoreUrl: 'https://play.google.com/store/apps/details?id=com.pytechdigital.swansetu',
+    image: 'https://play-lh.googleusercontent.com/pcsb/AEecphb2usCmc-7dyfGCKm-BZs0OrK8eiX7wWsgMoFpuOLB3BsAH0obH7h1GieaY20nnvEo8_UYLReRU97dYXQb9i7BbVlk6oMw=s256',
+  },
+  {
+    id: 'app-alee-club',
+    name: 'Alee Club',
+    category: 'Events',
+    description: 'Apply for Miss & Mr Teen India, Kids and Mrs India auditions across India.',
+    playStoreUrl: 'https://play.google.com/store/apps/details?id=net.aleeclub.app',
+    image: 'https://play-lh.googleusercontent.com/pcsb/AEecphYNOVIkoGviEwchEPAlmGbywQP85WNPkuGZMWs14RPws8eCearBKpLJi4acOUXZCFXvMjZ3IS4ehHAFqXEYkrMuKM9tWuU=s256',
   },
 ];
 
