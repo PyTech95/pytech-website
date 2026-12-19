@@ -1,21 +1,39 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import useSWR from 'swr';
-import { ArrowUpRight, Globe2, Play, Smartphone } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Globe2, Play, Smartphone } from 'lucide-react';
+import { LIVE_APPS, PLAY_STORE_DEVELOPER_URL } from '@/lib/data';
 import { contentFetcher } from './content-provider';
 
-// "Live now" directory for the Our Work page: every app with a Play Store / App Store link,
-// and every project with a live website URL. All data comes from Admin → Our Work projects.
+// "Live now": apps on Google Play / the App Store and live websites.
+// Apps = LIVE_APPS (lib/data.js) + any Admin project with a store link. Websites = Admin projects with a website URL.
 
 const hostOf = (url) => {
   try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; }
 };
+const storeKey = (url) => {
+  try {
+    const u = new URL(url);
+    return (u.searchParams.get('id') || u.pathname.split('/').filter(Boolean).pop() || url).toLowerCase();
+  } catch { return String(url).toLowerCase(); }
+};
+
+function mergeApps(projects) {
+  const fromAdmin = projects.filter((p) => p.playStoreUrl || p.appStoreUrl);
+  const taken = new Set(fromAdmin.flatMap((p) => [p.playStoreUrl, p.appStoreUrl].filter(Boolean).map(storeKey)));
+  const builtIn = LIVE_APPS.filter((a) => ![a.playStoreUrl, a.appStoreUrl].filter(Boolean).some((u) => taken.has(storeKey(u))));
+  return [...builtIn, ...fromAdmin];
+}
 
 function AppIcon({ app }) {
   const [failed, setFailed] = useState(false);
+  const ref = useRef(null);
+  // An icon that failed before React hydrated never fires onError, so check once after mount too.
+  useEffect(() => { const img = ref.current; if (img && img.complete && !img.naturalWidth) setFailed(true); }, []);
   if (app.image && !failed) {
-    return <img src={app.image} alt="" loading="lazy" onError={() => setFailed(true)} className="h-14 w-14 flex-none rounded-2xl border border-border bg-background object-cover" />;
+    return <img ref={ref} src={app.image} alt={`${app.name} app icon`} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} className="h-14 w-14 flex-none rounded-2xl border border-border bg-background object-cover" />;
   }
   return <span className="grid h-14 w-14 flex-none place-items-center rounded-2xl border border-border bg-primary/10 text-primary"><Smartphone className="h-6 w-6" /></span>;
 }
@@ -33,10 +51,67 @@ function StoreButton({ href, icon: StoreIcon, small, big, testId }) {
   );
 }
 
+function AppCards({ apps }) {
+  return (
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {apps.map((a) => (
+        <article key={a.id} data-testid={`live-app-${a.id}`} className="flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card/50 p-5">
+          <div className="flex min-w-0 items-center gap-4">
+            <AppIcon app={a} />
+            <div className="min-w-0">
+              <p className="truncate font-display text-lg font-semibold">{a.name}</p>
+              <p className="truncate text-sm text-muted-foreground">{a.category || a.client || 'Mobile app'}</p>
+            </div>
+          </div>
+          {a.description && <p className="line-clamp-2 text-sm text-muted-foreground">{a.description}</p>}
+          <div className="mt-auto flex flex-wrap gap-2">
+            {a.playStoreUrl && <StoreButton href={a.playStoreUrl} icon={Play} small="Get it on" big="Google Play" testId={`live-app-play-${a.id}`} />}
+            {a.appStoreUrl && <StoreButton href={a.appStoreUrl} icon={Smartphone} small="Download on the" big="App Store" testId={`live-app-ios-${a.id}`} />}
+          </div>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+function PlayDeveloperLink() {
+  return (
+    <a href={PLAY_STORE_DEVELOPER_URL} target="_blank" rel="noopener noreferrer" data-testid="play-developer-link"
+      className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+      All our apps on Google Play <ArrowUpRight className="h-4 w-4" />
+    </a>
+  );
+}
+
+// Home page: apps only, with links to the full list.
+export function LiveAppsHome() {
+  const { data } = useSWR('/api/projects', contentFetcher);
+  const projects = data?.projects || [];
+  const apps = mergeApps(projects);
+  const sites = projects.filter((p) => p.url).length;
+  if (!apps.length) return null;
+  return (
+    <section id="apps" data-testid="home-live-apps" className="container mx-auto scroll-mt-32 px-6 py-8 md:py-16">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="font-display text-sm font-semibold uppercase tracking-[0.2em] text-primary">Live on Google Play</p>
+          <h2 className="mt-2 font-display text-3xl font-bold tracking-tight md:text-4xl">{apps.length} apps by PyTech Digital you can install today.</h2>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <PlayDeveloperLink />
+          {sites > 0 && <Link href="/work#websites" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">{sites} live websites <ArrowRight className="h-4 w-4" /></Link>}
+        </div>
+      </div>
+      <div className="mt-8"><AppCards apps={apps} /></div>
+    </section>
+  );
+}
+
+// Our Work page: apps and websites.
 export function LiveShowcase() {
   const { data } = useSWR('/api/projects', contentFetcher);
   const projects = data?.projects || [];
-  const apps = projects.filter((p) => p.playStoreUrl || p.appStoreUrl);
+  const apps = mergeApps(projects);
   const sites = projects.filter((p) => p.url);
   const android = apps.filter((p) => p.playStoreUrl).length;
   const ios = apps.filter((p) => p.appStoreUrl).length;
@@ -59,25 +134,11 @@ export function LiveShowcase() {
 
       {apps.length > 0 && (
         <div id="apps" className="mt-10 scroll-mt-32">
-          <h3 className="font-display text-xl font-semibold">Apps on Play Store &amp; App Store</h3>
-          <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {apps.map((a) => (
-              <article key={a.id} data-testid={`live-app-${a.id}`} className="flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card/50 p-5">
-                <div className="flex min-w-0 items-center gap-4">
-                  <AppIcon app={a} />
-                  <div className="min-w-0">
-                    <p className="truncate font-display text-lg font-semibold">{a.name}</p>
-                    <p className="truncate text-sm text-muted-foreground">{a.category || a.client || 'Mobile app'}</p>
-                  </div>
-                </div>
-                {a.description && <p className="line-clamp-2 text-sm text-muted-foreground">{a.description}</p>}
-                <div className="mt-auto flex flex-wrap gap-2">
-                  {a.playStoreUrl && <StoreButton href={a.playStoreUrl} icon={Play} small="Get it on" big="Google Play" testId={`live-app-play-${a.id}`} />}
-                  {a.appStoreUrl && <StoreButton href={a.appStoreUrl} icon={Smartphone} small="Download on the" big="App Store" testId={`live-app-ios-${a.id}`} />}
-                </div>
-              </article>
-            ))}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="font-display text-xl font-semibold">Apps on Play Store &amp; App Store</h3>
+            <PlayDeveloperLink />
           </div>
+          <div className="mt-4"><AppCards apps={apps} /></div>
         </div>
       )}
 

@@ -1,3 +1,17 @@
+# Play Store apps shown on the site (2026-12-19, second update)
+
+What changed:
+- The three apps live on Google Play under the "PyTech Digital" developer account are now built into the site (`LIVE_APPS` in `frontend/lib/data.js`): NekSathi, TonYoga and Moonlight Neurocare, each with its icon and a "Get it on Google Play" button.
+- Home page: new "Live on Google Play" section after "Recently shipped", with a link to the full Google Play developer page and to the live websites list.
+- /work → "Live now" shows the same apps plus any project that has a store link in Admin; a "All our apps on Google Play" link opens the developer page.
+- Footer: "Our Apps" (/work#apps) and "Live Websites" (/work#websites).
+
+Adding a new app later: either add it in Admin → Projects with its Play Store / App Store link, or add an entry to `LIVE_APPS`. If both exist for the same store link, the Admin project is shown once.
+
+Deploy: same as below (pull, `npm run build` in `frontend`, `systemctl restart pytech-website`).
+
+---
+
 # New phone number, proper light mode, live apps & websites (2026-12-19)
 
 What changed:
