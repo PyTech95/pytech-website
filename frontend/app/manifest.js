@@ -11,8 +11,8 @@ export default function manifest() {
     theme_color: '#05070d',
     categories: ['business', 'technology', 'productivity'],
     icons: [
-      { src: '/pt-logo.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-      { src: '/pt-logo.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      // app/icon.png has a dark background; pt-logo.png is white on transparent and vanishes on light launchers.
+      { src: '/icon.png', sizes: '1024x1024', type: 'image/png', purpose: 'any' },
     ],
   };
 }

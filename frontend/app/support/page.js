@@ -26,7 +26,7 @@ export default function SupportPage() {
   const channels = [
     { icon: MessageCircle, t: 'WhatsApp', d: 'Fastest way to reach us.', href: whatsappLink('Hi PyTech, I need support.'), cta: 'Chat now', external: true },
     { icon: Mail, t: 'Email', d: COMPANY.email, href: `mailto:${COMPANY.email}`, cta: 'Send email' },
-    { icon: Phone, t: 'Call us', d: COMPANY.phone, href: `tel:${COMPANY.phone}`, cta: 'Call now' },
+    { icon: Phone, t: 'Call us', d: COMPANY.phone, href: `tel:${COMPANY.phone.replace(/\s+/g, '')}`, cta: 'Call now' },
     { icon: CalendarClock, t: 'Book a call', d: 'Schedule a strategy session.', href: '/#contact', cta: 'Book now' },
   ];
   return (

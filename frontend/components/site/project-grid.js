@@ -22,7 +22,11 @@ export const ProjectGrid = ({ projects, prefix = 'work' }) => <div className="gr
       {p.tech?.length > 0 && <p className="text-xs text-muted-foreground">{p.tech.join(' · ')}</p>}
       <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4">
         {p.deliveryTime && <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"><Clock className="h-3.5 w-3.5" />{p.deliveryTime}</span>}
-        {p.url && <a data-testid={`${prefix}-visit-${p.id}`} href={p.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">Visit project <ArrowUpRight className="h-4 w-4" /></a>}
+        <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {p.playStoreUrl && <a data-testid={`${prefix}-play-${p.id}`} href={p.playStoreUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">Play Store <ArrowUpRight className="h-4 w-4" /></a>}
+          {p.appStoreUrl && <a data-testid={`${prefix}-ios-${p.id}`} href={p.appStoreUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">App Store <ArrowUpRight className="h-4 w-4" /></a>}
+          {p.url && <a data-testid={`${prefix}-visit-${p.id}`} href={p.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">Visit project <ArrowUpRight className="h-4 w-4" /></a>}
+        </span>
       </div>
     </div>
   </article>)}

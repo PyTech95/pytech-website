@@ -10,7 +10,7 @@ export function Footer({ services = [] }) {
           <div className="lg:col-span-2">
             <div className="flex items-center gap-3">
               <Link href="/" data-testid="footer-logo-link" aria-label="PyTech Digital home" className="flex items-center gap-3">
-                <img src="/pt-logo.png" alt="PyTech Digital" data-testid="footer-logo-image" className="h-16 w-16 object-contain" />
+                <img src="/pt-logo.png" alt="PyTech Digital" data-testid="footer-logo-image" className="brand-logo h-16 w-16 object-contain" />
                 <span className="leading-tight">
                   <span className="block font-display text-lg font-bold tracking-tight text-foreground">PyTech Digital</span>
                   <span className="block text-xs font-medium text-muted-foreground">Private Limited</span>
@@ -26,13 +26,14 @@ export function Footer({ services = [] }) {
                   <span className="mt-1 flex items-center gap-1 text-xs font-medium text-primary group-hover:underline">Open in Google Maps <ExternalLink className="h-3 w-3" /></span>
                 </span>
               </a>
-              <a href={`mailto:${COMPANY.email}`} className="flex items-center gap-2 hover:text-foreground"><Mail className="h-4 w-4 text-primary" /> {COMPANY.email}</a>
-              <a href={`tel:${COMPANY.phone}`} className="flex items-center gap-2 hover:text-foreground"><Phone className="h-4 w-4 text-primary" /> {COMPANY.phone}</a>
+              <a href={`mailto:${COMPANY.email}`} data-testid="footer-email-link" className="flex items-center gap-2 hover:text-foreground"><Mail className="h-4 w-4 text-primary" /> {COMPANY.email}</a>
+              <a href={`tel:${COMPANY.phone.replace(/\s+/g, '')}`} data-testid="footer-phone-link" className="flex items-center gap-2 hover:text-foreground"><Phone className="h-4 w-4 text-primary" /> {COMPANY.phone}</a>
             </div>
             <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
               <Link href="/services" className="text-muted-foreground transition-colors hover:text-foreground">Services</Link>
               <Link href="/pricing" data-testid="footer-pricing" className="text-muted-foreground transition-colors hover:text-foreground">Pricing</Link>
               <Link href="/work" className="text-muted-foreground transition-colors hover:text-foreground">Our Work</Link>
+              <Link href="/work#live" data-testid="footer-live-projects" className="text-muted-foreground transition-colors hover:text-foreground">Live Apps &amp; Websites</Link>
               <Link href="/careers" className="text-muted-foreground transition-colors hover:text-foreground">Careers</Link>
               <Link href="/blog" data-testid="footer-blog" className="text-muted-foreground transition-colors hover:text-foreground">Blog / News</Link>
               <Link href="/support" className="text-muted-foreground transition-colors hover:text-foreground">Support</Link>
@@ -42,7 +43,7 @@ export function Footer({ services = [] }) {
           </div>
           {PILLARS.map((p) => (
             <div key={p.key}>
-              <p className="font-display text-sm font-semibold" style={{ color: p.accent }}>{p.label}</p>
+              <Link href={`/services#${p.key}`} data-testid={`footer-pillar-${p.key}`} className="font-display text-sm font-semibold hover:underline" style={{ color: p.accent }}>{p.label}</Link>
               <ul className="mt-3 space-y-2">
                 {services.filter((s) => s.pillar === p.key).map((s) => (
                   <li key={s.slug}>
@@ -55,7 +56,9 @@ export function Footer({ services = [] }) {
         </div>
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border/60 pt-6 text-sm text-muted-foreground md:flex-row">
           <p>© {new Date().getFullYear()} {COMPANY.legalName}. All rights reserved.</p>
-          <p>Noida · Gurugram · Global — Build. Brand. Market. Automate.</p>
+          <p>
+            <Link href="/locations/noida" className="hover:text-foreground">Noida</Link> · <Link href="/locations/gurugram" className="hover:text-foreground">Gurugram</Link> · <Link href="/locations" className="hover:text-foreground">Global</Link> — Build. Brand. Market. Automate.
+          </p>
         </div>
       </div>
     </footer>

@@ -1,3 +1,26 @@
+# New phone number, proper light mode, live apps & websites (2026-12-19)
+
+What changed:
+- Phone and WhatsApp are now +91 92052 22170 everywhere (footer, Support page, call and WhatsApp buttons, chatbot, FAQ, schema, llms.txt).
+- Light mode: the logo is shown dark (it was white on white), the hero globe is light instead of a grey ball, the navbar is solid so page text no longer shows through it, pillar colours (Build/Brand/Market/Automate) are deep enough to read on white, cards have a white face with a soft shadow, and body/secondary text is darker. Dark mode looks the same as before.
+- Footer: Build/Brand/Market/Automate headings link to their section on /services; Noida, Gurugram and Global link to location pages; new "Live Apps & Websites" link; phone link has no spaces.
+- Our Work (/work): new "Live now" section at the top — "Apps on Play Store & App Store" (install buttons) and "Live websites" (one card per project that has a website URL). Project cards also show Play Store / App Store links.
+- Admin → Projects: two new optional fields, "Play Store link" and "App Store link". Only https://play.google.com/… and https://apps.apple.com/… links are accepted. Use "Cover image" for the app icon.
+- Web app manifest and the Organization schema logo now use /icon.png (dark background) instead of the white transparent logo.
+
+To show an app: Admin → Projects → add or edit the project → paste its Play Store and/or App Store link → Update. It appears on /work straight away. The apps block stays hidden until at least one project has a store link.
+
+Deploy:
+1. On the server: `cd /var/www/pytech-website && git pull origin main` (after the pull request is merged).
+2. `cd frontend && npm run build`, then `systemctl restart pytech-website`.
+3. Check: toggle light mode on the home page; open /work; call/WhatsApp buttons open 92052 22170.
+
+No dependency, environment or database changes. Existing projects keep working; the store fields are simply empty until filled in.
+
+Tests (from the repository root): `node --test tests/projects-store-links.test.cjs tests/careers-jobs.test.cjs tests/careers-shortlist.test.cjs`
+
+---
+
 # Admin-managed jobs and grouped admin menu (2026-12-14)
 
 What changed:
