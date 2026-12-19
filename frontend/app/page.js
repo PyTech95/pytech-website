@@ -12,6 +12,7 @@ import { ClientTicker } from '@/components/site/client-ticker';
 import { RoiCalculator } from '@/components/site/roi-calculator';
 import { LeadForm } from '@/components/site/lead-form';
 import { FeaturedWork } from '@/components/site/featured-work';
+import { LiveAppsHome } from '@/components/site/live-showcase';
 import { WhatWeDo } from '@/components/site/what-we-do';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -178,6 +179,9 @@ export default function HomePage() {
 
       {/* ===== FEATURED WORK (admin-managed projects) ===== */}
       <FeaturedWork />
+
+      {/* ===== APPS LIVE ON GOOGLE PLAY ===== */}
+      <LiveAppsHome />
 
       {/* ===== GEO / KNOWLEDGE BLOCK ===== */}
       <section className="container mx-auto px-6 py-16 md:py-24">

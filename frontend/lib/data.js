@@ -25,6 +25,37 @@ export const COMPANY = {
 export const whatsappLink = (text) =>
   `https://wa.me/${COMPANY.whatsapp}?text=${encodeURIComponent(text || 'Hi PyTech Digital, I would like to discuss a project.')}`;
 
+// ---- Apps live on Google Play under the "PyTech Digital" developer account ----
+// Shown on the home page and on /work → "Live now". Projects saved in Admin with a Play Store /
+// App Store link are added to this list automatically (a project with the same store link replaces the entry here).
+export const PLAY_STORE_DEVELOPER_URL = 'https://play.google.com/store/apps/developer?id=PyTech+Digital';
+export const LIVE_APPS = [
+  {
+    id: 'app-neksathi',
+    name: 'NekSathi',
+    category: 'Tools',
+    description: 'SOS alerts with live location sharing, Smart QR tags for lost items and in-app voice calls.',
+    playStoreUrl: 'https://play.google.com/store/apps/details?id=com.neksathi.app',
+    image: 'https://play-lh.googleusercontent.com/HQI-pCtbPKrbmu6gycl_SrPVqxuAJgPKKK1Flb3t0-KmBRUQnbugjBVTVXxgTT0XumHJ1BalVxt-8IOifHzqqRQ=w240-h480',
+  },
+  {
+    id: 'app-tonyoga',
+    name: 'TonYoga',
+    category: 'Health & Fitness',
+    description: 'Yoga classes, programmes, meditation and guided practice in one app.',
+    playStoreUrl: 'https://play.google.com/store/apps/details?id=com.tonyoga.app',
+    image: 'https://play-lh.googleusercontent.com/B0tlMqEi-9pVE1pS0OzTn8ukUVw9XdMT7iVykfdhIuZospTVhKnH-R0fAbUGsh6-MXYj1Fn5I-MNLqajBAGByQ=w240-h480',
+  },
+  {
+    id: 'app-moonlight-neurocare',
+    name: 'Moonlight Neurocare',
+    category: 'Medical',
+    description: 'Therapy sessions, progress tracking, home practice and payments for the centre\u2019s families.',
+    playStoreUrl: 'https://play.google.com/store/apps/details?id=com.moonlightneurocare.app',
+    image: 'https://play-lh.googleusercontent.com/I3RAc82KiiKtcbjr7F7lYZPOsxN2VyimO_U0FpX46mVpa27wf-rzaFg3455OGkhQlPM7r2c9Qy8Yj3vN4RA4hQ=w240-h480',
+  },
+];
+
 // ---- Service pillars (the 4-part framework) ----
 export const PILLARS = [
   {

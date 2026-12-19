@@ -33,7 +33,8 @@ export function Footer({ services = [] }) {
               <Link href="/services" className="text-muted-foreground transition-colors hover:text-foreground">Services</Link>
               <Link href="/pricing" data-testid="footer-pricing" className="text-muted-foreground transition-colors hover:text-foreground">Pricing</Link>
               <Link href="/work" className="text-muted-foreground transition-colors hover:text-foreground">Our Work</Link>
-              <Link href="/work#live" data-testid="footer-live-projects" className="text-muted-foreground transition-colors hover:text-foreground">Live Apps &amp; Websites</Link>
+              <Link href="/work#apps" data-testid="footer-live-apps" className="text-muted-foreground transition-colors hover:text-foreground">Our Apps</Link>
+              <Link href="/work#websites" data-testid="footer-live-websites" className="text-muted-foreground transition-colors hover:text-foreground">Live Websites</Link>
               <Link href="/careers" className="text-muted-foreground transition-colors hover:text-foreground">Careers</Link>
               <Link href="/blog" data-testid="footer-blog" className="text-muted-foreground transition-colors hover:text-foreground">Blog / News</Link>
               <Link href="/support" className="text-muted-foreground transition-colors hover:text-foreground">Support</Link>
