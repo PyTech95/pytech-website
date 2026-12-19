@@ -54,10 +54,23 @@ export default function Globe() {
     const wm = new THREE.MeshBasicMaterial({ color: 0x3b5bfd, wireframe: true, transparent: true, opacity: 0.14 });
     group.add(new THREE.Mesh(wg, wm));
 
-    // Dark inner core
+    // Inner core: dark in dark mode, soft white in light mode (a dark core looked like a grey ball on white).
     const sg = new THREE.SphereGeometry(1.3, 48, 48);
     const sm = new THREE.MeshBasicMaterial({ color: 0x060b18, transparent: true, opacity: 0.5 });
     group.add(new THREE.Mesh(sg, sm));
+
+    const applyTheme = () => {
+      const dark = document.documentElement.classList.contains('dark');
+      pm.color.setHex(dark ? 0x2dd4bf : 0x0d9488);
+      pm.opacity = dark ? 0.95 : 0.85;
+      wm.color.setHex(dark ? 0x3b5bfd : 0x4f46e5);
+      wm.opacity = dark ? 0.14 : 0.12;
+      sm.color.setHex(dark ? 0x060b18 : 0xffffff);
+      sm.opacity = dark ? 0.5 : 0.7;
+    };
+    applyTheme();
+    const themeObserver = new MutationObserver(applyTheme);
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
     let pointerX = 0;
     let pointerY = 0;
@@ -91,6 +104,7 @@ export default function Globe() {
 
     return () => {
       cancelAnimationFrame(raf);
+      themeObserver.disconnect();
       window.removeEventListener('mousemove', onMove);
       window.removeEventListener('resize', onResize);
       pg.dispose(); pm.dispose(); wg.dispose(); wm.dispose(); sg.dispose(); sm.dispose();

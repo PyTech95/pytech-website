@@ -35,7 +35,7 @@ function TierBadge({ tier }) {
   return <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium ${m.cls}`}>{tier === 'hot' && <Flame className="h-3 w-3" />}{m.label}</span>;
 }
 
-const EMPTY_PROJECT = { id: '', name: '', url: '', client: '', category: '', serviceSlug: '', deliveryTime: '', challenges: '', description: '', tech: '', image: '', featured: false };
+const EMPTY_PROJECT = { id: '', name: '', url: '', playStoreUrl: '', appStoreUrl: '', client: '', category: '', serviceSlug: '', deliveryTime: '', challenges: '', description: '', tech: '', image: '', featured: false };
 const EMPTY_OFFERING = { id: '', title: '', slug: '', icon: 'Sparkles', serviceSlug: '', blurb: '', points: '', image: '', priceInr: '', priceUsd: '', priceUnit: 'project', priceNote: '', order: 99, featured: true };
 
 export default function AdminPage() {
@@ -478,7 +478,12 @@ function ProjectsManager({ adminKey, projects, reload }) {
             <div><Label htmlFor="p-client">Client</Label><Input id="p-client" data-testid="project-client" value={form.client} onChange={set('client')} className={inp} placeholder="Velocity Markets" /></div>
             <div><Label htmlFor="p-cat">Category</Label><Input id="p-cat" data-testid="project-category" value={form.category} onChange={set('category')} className={inp} placeholder="Web App" /></div>
           </div>
-          <div><Label htmlFor="p-url">Project URL</Label><Input id="p-url" data-testid="project-url" value={form.url} onChange={set('url')} className={inp} placeholder="https://…" /></div>
+          <div><Label htmlFor="p-url">Website URL</Label><Input id="p-url" data-testid="project-url" value={form.url} onChange={set('url')} className={inp} placeholder="https://…" /><p className="mt-1 text-xs text-muted-foreground">Live website link. Shows under “Live websites” on the Our Work page.</p></div>
+          <div className="grid grid-cols-2 gap-3">
+            <div><Label htmlFor="p-play">Play Store link</Label><Input id="p-play" data-testid="project-play-store" value={form.playStoreUrl} onChange={set('playStoreUrl')} className={inp} placeholder="https://play.google.com/store/apps/details?id=…" /></div>
+            <div><Label htmlFor="p-appstore">App Store link</Label><Input id="p-appstore" data-testid="project-app-store" value={form.appStoreUrl} onChange={set('appStoreUrl')} className={inp} placeholder="https://apps.apple.com/…" /></div>
+          </div>
+          <p className="-mt-1 text-xs text-muted-foreground">Add a store link when the app is live; it then shows under “Apps on Play Store &amp; App Store”.</p>
           <div><Label htmlFor="p-delivery">Delivery time</Label><Input id="p-delivery" data-testid="project-delivery" value={form.deliveryTime} onChange={set('deliveryTime')} className={inp} placeholder="e.g. 8 weeks" /></div>
           <div><Label htmlFor="p-tech">Tech (comma separated)</Label><Input id="p-tech" data-testid="project-tech" value={form.tech} onChange={set('tech')} className={inp} placeholder="Next.js, MongoDB, Redis" /></div>
           <ImageField id="project-image" value={form.image} onChange={(v) => setForm((f) => ({ ...f, image: v }))} adminKey={adminKey} onBusy={setUploading} />
@@ -513,6 +518,7 @@ function ProjectsManager({ adminKey, projects, reload }) {
                 {p.category && <span className="mt-1 text-xs text-muted-foreground">{p.category}{p.client ? ` · ${p.client}` : ''}</span>}
                 <span data-testid={`project-service-label-${p.id}`} className={`mt-2 text-xs ${p.serviceSlug ? 'text-primary' : 'text-amber-500'}`}>{services.find((s) => s.slug === p.serviceSlug)?.name || 'Needs service tag'}</span>
                 {p.deliveryTime && <span className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground"><Clock className="h-3 w-3" /> {p.deliveryTime}</span>}
+                {(p.playStoreUrl || p.appStoreUrl) && <span data-testid={`project-stores-${p.id}`} className="mt-1 text-xs text-primary">Live on {[p.playStoreUrl && 'Play Store', p.appStoreUrl && 'App Store'].filter(Boolean).join(' & ')}</span>}
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Button size="sm" data-testid={`project-edit-${p.id}`} variant="outline" className="rounded-full" onClick={() => edit(p)}>Edit</Button>
                   <Button size="sm" data-testid={`project-feature-${p.id}`} variant="ghost" className="rounded-full" onClick={() => toggleFeatured(p)}>{p.featured ? 'Unfeature' : 'Feature'}</Button>

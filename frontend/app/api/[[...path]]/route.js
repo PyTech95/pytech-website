@@ -231,6 +231,12 @@ async function handleRoute(request, { params }) {
     }
 
     // ---- Projects (public read, admin write) ----
+    // Store links for apps a project has live on Google Play / the App Store (both optional).
+    const storeLinkError = (b) => {
+      if (b.playStoreUrl != null && b.playStoreUrl !== '' && !(typeof b.playStoreUrl === 'string' && /^https:\/\/play\.google\.com\/\S+$/i.test(b.playStoreUrl.trim()))) return 'Play Store link must start with https://play.google.com/'
+      if (b.appStoreUrl != null && b.appStoreUrl !== '' && !(typeof b.appStoreUrl === 'string' && /^https:\/\/(apps|itunes)\.apple\.com\/\S+$/i.test(b.appStoreUrl.trim()))) return 'App Store link must start with https://apps.apple.com/'
+      return null
+    }
     if (route === '/projects' && method === 'GET') {
       const serviceSlug = request.nextUrl.searchParams.get('service')
       const projects = await db.collection('projects').find(serviceSlug ? { serviceSlug } : {}, { projection: { _id: 0 } }).sort({ order: 1, createdAt: -1 }).limit(200).toArray()
@@ -242,10 +248,13 @@ async function handleRoute(request, { params }) {
       if (typeof b.name !== 'string' || !b.name.trim()) return handleCORS(NextResponse.json({ error: 'name is required' }, { status: 400 }))
       if (!(await validService(b.serviceSlug))) return handleCORS(NextResponse.json({ error: 'Choose one published service for this project.' }, { status: 400 }))
       if (![b.url, b.image].every((v) => v == null || (typeof v === 'string' && safeUrl(v)))) return handleCORS(NextResponse.json({ error: 'Use a valid http(s) URL.' }, { status: 400 }))
+      if (storeLinkError(b)) return handleCORS(NextResponse.json({ error: storeLinkError(b) }, { status: 400 }))
       const project = {
         id: uuidv4(),
         name: b.name,
         url: b.url || '',
+        playStoreUrl: (b.playStoreUrl || '').trim(),
+        appStoreUrl: (b.appStoreUrl || '').trim(),
         client: b.client || '',
         category: b.category || '',
         serviceSlug: b.serviceSlug,
@@ -271,8 +280,10 @@ async function handleRoute(request, { params }) {
       if ('serviceSlug' in b && !(await validService(b.serviceSlug))) return handleCORS(NextResponse.json({ error: 'Choose one published service for this project.' }, { status: 400 }))
       if ('name' in b && (typeof b.name !== 'string' || !b.name.trim())) return handleCORS(NextResponse.json({ error: 'Project name is required' }, { status: 400 }))
       if (![b.url, b.image].every((v) => v == null || (typeof v === 'string' && safeUrl(v)))) return handleCORS(NextResponse.json({ error: 'Use a valid http(s) URL.' }, { status: 400 }))
+      if (storeLinkError(b)) return handleCORS(NextResponse.json({ error: storeLinkError(b) }, { status: 400 }))
       const set = {}
       for (const f of ['name', 'url', 'client', 'category', 'serviceSlug', 'deliveryTime', 'challenges', 'description', 'image']) if (f in b) set[f] = b[f]
+      for (const f of ['playStoreUrl', 'appStoreUrl']) if (f in b) set[f] = String(b[f] || '').trim()
       if ('featured' in b) set.featured = !!b.featured
       if ('order' in b) set.order = Number(b.order) || 0
       if ('tech' in b) set.tech = Array.isArray(b.tech) ? b.tech : String(b.tech).split(',').map((t) => t.trim()).filter(Boolean)

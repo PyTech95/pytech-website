@@ -29,7 +29,7 @@ export default async function ServicesIndexPage() {
       <div className="mt-10 space-y-10 pb-8">
         {PILLARS.map((p) => (
           <Reveal key={p.key}>
-            <div>
+            <div id={p.key} className="scroll-mt-32">
               <div className="flex items-center gap-3">
                 <span className="grid h-10 w-10 place-items-center rounded-xl border border-border bg-card" style={{ color: p.accent }}><Icon name={p.icon} className="h-5 w-5" /></span>
                 <div>

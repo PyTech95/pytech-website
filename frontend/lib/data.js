@@ -15,8 +15,8 @@ export const COMPANY = {
   mapUrl: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(OFFICE_ADDRESS)}`,
   geo: { latitude: 28.4444275, longitude: 77.0434697 },
   email: 'info@pytechdigital.com',
-  phone: '+91 97116 23561',
-  whatsapp: '919711623561', // digits only for wa.me link
+  phone: '+91 92052 22170',
+  whatsapp: '919205222170', // digits only for wa.me link
   url: 'https://pytechdigital.com',
   founded: '2019',
   sameAs: ['https://pytechdigital.com'],
@@ -30,28 +30,32 @@ export const PILLARS = [
   {
     key: 'build',
     label: 'BUILD',
-    accent: '#2dd4bf',
+    accent: 'hsl(var(--pillar-build))', // colour set per theme in globals.css
+    accentSoft: 'hsl(var(--pillar-build) / 0.2)',
     blurb: 'Engineering-grade web, mobile & custom software.',
     icon: 'Code2',
   },
   {
     key: 'brand',
     label: 'BRAND',
-    accent: '#a78bfa',
+    accent: 'hsl(var(--pillar-brand))', // colour set per theme in globals.css
+    accentSoft: 'hsl(var(--pillar-brand) / 0.2)',
     blurb: 'Identity systems, 3D logos, UI/UX & packaging.',
     icon: 'Palette',
   },
   {
     key: 'market',
     label: 'MARKET',
-    accent: '#38bdf8',
+    accent: 'hsl(var(--pillar-market))', // colour set per theme in globals.css
+    accentSoft: 'hsl(var(--pillar-market) / 0.2)',
     blurb: 'Deep SEO, AI SEO & Generative Engine Optimization.',
     icon: 'TrendingUp',
   },
   {
     key: 'automate',
     label: 'AUTOMATE',
-    accent: '#f472b6',
+    accent: 'hsl(var(--pillar-automate))', // colour set per theme in globals.css
+    accentSoft: 'hsl(var(--pillar-automate) / 0.2)',
     blurb: 'WhatsApp/SMS/voice automation & workflow AI.',
     icon: 'Bot',
   },
