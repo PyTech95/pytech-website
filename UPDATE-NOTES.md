@@ -1,3 +1,17 @@
+# Store apps are now editable in Admin → Projects (2026-12-19, fourth update)
+
+What changed:
+- The 10 built-in apps are copied once into the projects collection the first time /api/projects is called after deploy (`seedLiveApps` in `frontend/lib/live-apps.js`, flag `settings._id = "apps_seed_v1"`). They appear in Admin → Projects under Mobile App Development and can be edited (App Store / Play Store link, icon, description) or deleted like any project.
+- An app you already added yourself with the same store link (for example Dhanvantri Global Rise) is not copied again.
+- The home page and /work now show apps only from projects; a deleted app does not come back.
+- Short App Store links (`https://apps.apple.com/in/app/id<Apple ID>`) are accepted.
+
+Deploy: pull, `npm run build` in `frontend`, `systemctl restart pytech-website`, then open the home page once. Admin → Projects then lists the apps.
+
+Tests: `node --test tests/*.test.cjs`
+
+---
+
 # All Play Store + App Store apps, both buttons on each card (2026-12-19, third update)
 
 What changed:

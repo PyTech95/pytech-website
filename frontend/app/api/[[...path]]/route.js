@@ -10,6 +10,7 @@ import { listContent, validService } from '@/lib/cms'
 import { cmsRoute } from '@/lib/cms-api'
 import { mediaRoute } from '@/lib/media-api'
 import { safeUrl } from '@/lib/content-validation'
+import { seedLiveApps } from '@/lib/live-apps'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -238,6 +239,8 @@ async function handleRoute(request, { params }) {
       return null
     }
     if (route === '/projects' && method === 'GET') {
+      // First request after deploy copies the built-in store apps into projects, so Admin can edit them.
+      try { await seedLiveApps(db) } catch (e) { console.error('App seed failed:', e?.message) }
       const serviceSlug = request.nextUrl.searchParams.get('service')
       const projects = await db.collection('projects').find(serviceSlug ? { serviceSlug } : {}, { projection: { _id: 0 } }).sort({ order: 1, createdAt: -1 }).limit(200).toArray()
       return handleCORS(NextResponse.json({ projects: projects.map(({ _id, ...rest }) => rest) }))
